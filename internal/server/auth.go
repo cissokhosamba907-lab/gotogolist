@@ -58,6 +58,10 @@ func (s *Server) signup(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not create token")
 		return
 	}
+	if err := s.issueRefreshToken(r.Context(), w, user.ID); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not create refresh token")
+		return
+	}
 	writeJSON(w, http.StatusCreated, map[string]any{"user": user, "token": token})
 }
 
@@ -87,6 +91,10 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "could not create token")
 		return
 	}
+	if err := s.issueRefreshToken(r.Context(), w, user.ID); err != nil {
+		writeError(w, http.StatusInternalServerError, "could not create refresh token")
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{"user": user, "token": token})
 }
 
@@ -105,7 +113,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 func (s *Server) createToken(userID string) (string, error) {
 	claims := jwt.RegisteredClaims{
 		Subject:   userID,
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
+		ExpiresAt: jwt.NewNumericDate(time.Now().Add(accessTokenTTL)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(s.jwtSecret)

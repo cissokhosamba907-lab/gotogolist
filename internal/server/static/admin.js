@@ -23,19 +23,49 @@ function formatDate(value) {
   return new Date(value).toLocaleString("fr-FR");
 }
 
-function logout() {
+async function logout() {
+  try {
+    await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
+  } catch {
+    /* ignore network errors on logout */
+  }
   localStorage.removeItem("todo_token");
   localStorage.removeItem("todo_email");
   localStorage.removeItem("todo_role");
   window.location.href = "/";
 }
 
-async function api(path, options = {}) {
+let refreshPromise = null;
+
+async function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch("/auth/refresh", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        state.token = data.token;
+        localStorage.setItem("todo_token", state.token);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
+}
+
+async function api(path, options = {}, retried = false) {
   const headers = { ...(options.headers || {}) };
   if (options.body) headers["Content-Type"] = "application/json";
   if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(path, { ...options, headers, credentials: "same-origin" });
   let data = null;
   if (res.status !== 204) {
     const text = await res.text();
@@ -48,6 +78,11 @@ async function api(path, options = {}) {
     }
   }
   if (!res.ok) {
+    if (res.status === 401 && !retried) {
+      if (await refreshAccessToken()) {
+        return api(path, options, true);
+      }
+    }
     const error = new Error((data && data.error) || `Erreur ${res.status}`);
     error.status = res.status;
     throw error;
@@ -197,8 +232,11 @@ $("logout-btn").addEventListener("click", logout);
 
 async function init() {
   if (!state.token) {
-    window.location.href = "/";
-    return;
+    const refreshed = await refreshAccessToken();
+    if (!refreshed) {
+      window.location.href = "/";
+      return;
+    }
   }
   try {
     await loadMe();

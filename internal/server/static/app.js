@@ -17,12 +17,37 @@ function clearError(el) {
   el.classList.add("hidden");
 }
 
-async function api(path, options = {}) {
+let refreshPromise = null;
+
+async function refreshAccessToken() {
+  if (!refreshPromise) {
+    refreshPromise = (async () => {
+      try {
+        const res = await fetch("/auth/refresh", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+        if (!res.ok) return false;
+        const data = await res.json();
+        state.token = data.token;
+        localStorage.setItem("todo_token", state.token);
+        return true;
+      } catch {
+        return false;
+      } finally {
+        refreshPromise = null;
+      }
+    })();
+  }
+  return refreshPromise;
+}
+
+async function api(path, options = {}, retried = false) {
   const headers = { ...(options.headers || {}) };
   if (options.body) headers["Content-Type"] = "application/json";
   if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(path, { ...options, headers, credentials: "same-origin" });
   let data = null;
   if (res.status !== 204) {
     const text = await res.text();
@@ -35,6 +60,11 @@ async function api(path, options = {}) {
     }
   }
   if (!res.ok) {
+    if (res.status === 401 && !retried && path !== "/login" && path !== "/signup") {
+      if (await refreshAccessToken()) {
+        return api(path, options, true);
+      }
+    }
     const error = new Error((data && data.error) || `Erreur ${res.status}`);
     error.status = res.status;
     throw error;
@@ -62,7 +92,12 @@ function setMode(mode) {
   clearError($("auth-error"));
 }
 
-function logout() {
+async function logout() {
+  try {
+    await fetch("/auth/logout", { method: "POST", credentials: "same-origin" });
+  } catch {
+    /* ignore network errors on logout */
+  }
   state.token = "";
   state.email = "";
   state.role = "";
@@ -249,11 +284,16 @@ async function refreshMe() {
   }
 }
 
-render();
-if (state.token) {
-  refreshMe().then(() => {
-    if (state.token) {
-      loadTodos();
-    }
-  });
+async function init() {
+  render();
+  if (!state.token) {
+    const refreshed = await refreshAccessToken();
+    if (!refreshed) return;
+  }
+  await refreshMe();
+  if (state.token) {
+    await loadTodos();
+  }
 }
+
+init();

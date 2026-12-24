@@ -39,6 +39,13 @@ go run ./cmd/migrate
 
 Les migrations en attente dans `internal/database/migrations` sont appliquées dans l'ordre et enregistrées dans la table `schema_migrations`.
 
+## Authentification
+
+- Access token JWT HS256 valable 15 minutes, stocké dans `localStorage` et envoyé en `Authorization: Bearer`.
+- Refresh token opaque (7 jours), stocké **haché** dans la table `refresh_tokens` et transmis dans un cookie `HttpOnly` (`Path=/auth`, `SameSite=Lax`).
+- `POST /auth/refresh` fait tourner le refresh token (l'ancien devient invalide) et renvoie un nouvel access token ; l'UI tente automatiquement un refresh sur une réponse 401.
+- `POST /auth/logout` révoque le refresh token en base et efface le cookie.
+
 ## Lancer l'API
 
 ```sh
@@ -62,8 +69,10 @@ go run ./cmd/promote -email=admin@example.com
 - `GET /` — interface web
 - `GET /admin` — page d'administration (réservée aux admins via l'API)
 - `GET /static/*` — assets embarqués (`app.js`, `admin.js`, `style.css`)
-- `POST /signup` — corps: `{"email":"user@example.com","password":"secret123"}`
-- `POST /login` — corps: `{"email":"user@example.com","password":"secret123"}`
+- `POST /signup` — corps: `{"email":"user@example.com","password":"secret123"}` (renvoie `token` + cookie refresh)
+- `POST /login` — corps: `{"email":"user@example.com","password":"secret123"}` (renvoie `token` + cookie refresh)
+- `POST /auth/refresh` — cookie `refresh_token` requis ; renvoie un nouvel access token
+- `POST /auth/logout` — révoque le refresh token et efface le cookie
 - `GET /me` — utilisateur courant (id, email, rôle)
 - `GET /todos` — bearer token requis
 - `POST /todos` — corps: `{"title":"Ma tâche","description":"Description"}`

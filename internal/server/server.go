@@ -24,6 +24,8 @@ func (s *Server) Handler() http.Handler {
 	mux.Handle("GET /static/", http.StripPrefix("/static/", staticHandler()))
 	mux.HandleFunc("POST /signup", s.signup)
 	mux.HandleFunc("POST /login", s.login)
+	mux.HandleFunc("POST /auth/refresh", s.refresh)
+	mux.HandleFunc("POST /auth/logout", s.logout)
 	mux.HandleFunc("GET /me", s.auth(s.me))
 	mux.HandleFunc("GET /todos", s.auth(s.listTodos))
 	mux.HandleFunc("POST /todos", s.auth(s.createTodo))
