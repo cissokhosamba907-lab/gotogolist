@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/admin.js" defer></script>
+</head>
+<body>
+  <main class="container wide">
+    <header class="app-header">
+      <div>
+        <h1>{{.Title}}</h1>
+        <p class="subtitle">Gestion des utilisateurs et des tâches</p>
+      </div>
+      <div id="user-bar">
+        <span id="user-email"></span>
+        <a class="btn btn-secondary" href="/">Retour</a>
+        <button id="logout-btn" class="btn btn-secondary" type="button">Déconnexion</button>
+      </div>
+    </header>
+
+    <p id="admin-error" class="error hidden"></p>
+
+    <section class="admin-section">
+      <h2>Utilisateurs</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Tâches</th>
+              <th>Créé le</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-body"></tbody>
+        </table>
+      </div>
+      <p id="users-empty" class="empty hidden">Aucun utilisateur.</p>
+    </section>
+
+    <section class="admin-section">
+      <h2>Toutes les tâches</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Titre</th>
+              <th>Propriétaire</th>
+              <th>Statut</th>
+              <th>Créée le</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="todos-body"></tbody>
+        </table>
+      </div>
+      <p id="todos-empty" class="empty hidden">Aucune tâche.</p>
+    </section>
+  </main>
+</body>
+</html>
