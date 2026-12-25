@@ -46,6 +46,16 @@ Les migrations en attente dans `internal/database/migrations` sont appliquées d
 - `POST /auth/refresh` fait tourner le refresh token (l'ancien devient invalide) et renvoie un nouvel access token ; l'UI tente automatiquement un refresh sur une réponse 401.
 - `POST /auth/logout` révoque le refresh token en base et efface le cookie.
 
+## Tests
+
+```sh
+go vet ./...
+go build ./...
+go test ./...
+```
+
+Tests unitaires : chargement `.env`/config, génération et validation JWT, middleware d'authentification, hachage/rotation des cookies de refresh, réponses JSON, UUID et rendu des pages/assets.
+
 ## Lancer l'API
 
 ```sh

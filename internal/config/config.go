@@ -40,9 +40,7 @@ func loadDotEnv() {
 		return
 	}
 	for i := 0; i < 5; i++ {
-		path := filepath.Join(dir, ".env")
-		if _, err := os.Stat(path); err == nil {
-			_ = godotenv.Load(path)
+		if loadDotEnvFrom(dir) {
 			return
 		}
 		parent := filepath.Dir(dir)
@@ -51,4 +49,13 @@ func loadDotEnv() {
 		}
 		dir = parent
 	}
+}
+
+func loadDotEnvFrom(dir string) bool {
+	path := filepath.Join(dir, ".env")
+	if _, err := os.Stat(path); err != nil {
+		return false
+	}
+	_ = godotenv.Load(path)
+	return true
 }

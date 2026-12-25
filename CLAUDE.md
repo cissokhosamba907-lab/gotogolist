@@ -7,7 +7,7 @@ Go 1.26+ REST Todo API (`module example.com`) using stdlib `net/http` (Go 1.22+ 
 - Migrate: `go run ./cmd/migrate` — must run before the API on a fresh DB; applies `internal/database/migrations/*.sql` in sorted order inside transactions, tracked in `schema_migrations`.
 - Run API: `go run ./cmd/api` (also works from `cmd/api` as `go run .`).
 - Promote admin: `go run ./cmd/promote -email=user@example.com` (user must already exist; requires migration 0002).
-- Verify: `go vet ./...` then `go build ./...` (there are no tests in the repo).
+- Verify: `go vet ./...` then `go build ./...` then `go test ./...` (unit tests cover config loading, JWT/auth middleware, refresh helpers/cookies, JSON responses, UUIDs and rendered pages/static assets; API handlers need a DB and are checked via e2e).
 - E2E requires PostgreSQL running and reachable via `DATABASE_URL` in `.env`.
 
 ## Layout / wiring
