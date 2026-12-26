@@ -152,26 +152,78 @@ function renderTodos(todos) {
     editBtn.type = "button";
     editBtn.className = "btn btn-secondary";
     editBtn.textContent = "Modifier";
-    editBtn.addEventListener("click", async () => {
-      const newTitle = window.prompt("Titre", todo.title);
-      if (newTitle === null) return;
-      const trimmed = newTitle.trim();
-      if (!trimmed) {
-        showError($("todo-error"), "Le titre est requis");
-        return;
-      }
-      const newDescription = window.prompt("Description", todo.description || "");
-      if (newDescription === null) return;
+    editBtn.addEventListener("click", () => {
       clearError($("todo-error"));
-      try {
-        await api(`/todos/${todo.id}`, {
-          method: "PUT",
-          body: JSON.stringify({ title: trimmed, description: newDescription }),
-        });
-        await loadTodos();
-      } catch (err) {
-        showError($("todo-error"), err.message);
-      }
+
+      const editForm = document.createElement("form");
+      editForm.className = "todo-edit-form";
+
+      const titleLabel = document.createElement("label");
+      titleLabel.textContent = "Titre";
+      const titleInput = document.createElement("input");
+      titleInput.type = "text";
+      titleInput.value = todo.title;
+      titleInput.required = true;
+      titleLabel.append(titleInput);
+
+      const descriptionLabel = document.createElement("label");
+      descriptionLabel.textContent = "Description";
+      const descriptionInput = document.createElement("input");
+      descriptionInput.type = "text";
+      descriptionInput.value = todo.description || "";
+      descriptionLabel.append(descriptionInput);
+
+      const editActions = document.createElement("div");
+      editActions.className = "todo-edit-actions";
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn btn-secondary";
+      cancelBtn.textContent = "Annuler";
+      cancelBtn.addEventListener("click", () => {
+        clearError($("todo-error"));
+        renderTodos(todos);
+      });
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "submit";
+      saveBtn.className = "btn";
+      saveBtn.textContent = "Enregistrer";
+
+      editActions.append(cancelBtn, saveBtn);
+      editForm.append(titleLabel, descriptionLabel, editActions);
+      editForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const trimmedTitle = titleInput.value.trim();
+        if (!trimmedTitle) {
+          showError($("todo-error"), "Le titre est requis");
+          titleInput.focus();
+          return;
+        }
+
+        clearError($("todo-error"));
+        saveBtn.disabled = true;
+        try {
+          await api(`/todos/${todo.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              title: trimmedTitle,
+              description: descriptionInput.value.trim(),
+            }),
+          });
+          saveBtn.disabled = false;
+          await loadTodos();
+        } catch (err) {
+          showError($("todo-error"), err.message);
+          saveBtn.disabled = false;
+        }
+      });
+
+      item.classList.add("editing");
+      checkbox.hidden = true;
+      actions.hidden = true;
+      content.replaceChildren(editForm);
+      titleInput.focus();
     });
 
     const deleteBtn = document.createElement("button");
@@ -179,6 +231,7 @@ function renderTodos(todos) {
     deleteBtn.className = "btn btn-danger";
     deleteBtn.textContent = "Supprimer";
     deleteBtn.addEventListener("click", async () => {
+      if (!window.confirm(`Êtes-vous sûr de vouloir supprimer la tâche « ${todo.title} » ?`)) return;
       clearError($("todo-error"));
       try {
         await api(`/todos/${todo.id}`, { method: "DELETE" });

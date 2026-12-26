@@ -216,6 +216,22 @@ input:focus {
   gap: 0.4rem;
 }
 
+.todo-item.editing {
+  align-items: flex-start;
+}
+
+.todo-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.todo-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
 .empty {
   margin-top: 1.2rem;
   text-align: center;
