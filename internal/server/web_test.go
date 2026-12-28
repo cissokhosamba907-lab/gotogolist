@@ -15,7 +15,8 @@ func TestWebPages(t *testing.T) {
 		path     string
 		contains []string
 	}{
-		{path: "/", contains: []string{"Todo App", "/static/app.js", "auth-form"}},
+		{path: "/", contains: []string{"Vos tâches, bien organisées.", "Commencer gratuitement", "/app"}},
+		{path: "/app", contains: []string{"Todo App", "/static/app.js", "auth-form"}},
 		{path: "/admin", contains: []string{"Administration", "/static/admin.js", "Utilisateurs", "Toutes les tâches"}},
 	}
 

@@ -15,6 +15,10 @@ var staticFS embed.FS
 
 var templates = template.Must(template.ParseFS(templatesFS, "templates/*.html"))
 
+func (s *Server) homePage(w http.ResponseWriter, r *http.Request) {
+	renderTemplate(w, "home.html", map[string]string{"Title": "Todo App"})
+}
+
 func (s *Server) index(w http.ResponseWriter, r *http.Request) {
 	renderTemplate(w, "index.html", map[string]string{"Title": "Todo App"})
 }

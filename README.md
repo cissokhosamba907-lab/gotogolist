@@ -64,7 +64,7 @@ go run ./cmd/api
 
 ## Interface web
 
-Ouvrez `http://localhost:8080/` : page rendue avec `html/template`, le JavaScript appelle l'API en `fetch` (token JWT stocké dans `localStorage`). Les comptes admin accèdent à `http://localhost:8080/admin`.
+Ouvrez `http://localhost:8080/` pour la présentation de Todo App. Cliquez sur « Commencer gratuitement » ou « Connexion » pour accéder à l'interface à `http://localhost:8080/app` : le JavaScript appelle l'API en `fetch` (token JWT stocké dans `localStorage`). Les comptes admin accèdent à `http://localhost:8080/admin`.
 
 ## Rôles
 
@@ -76,7 +76,8 @@ go run ./cmd/promote -email=admin@example.com
 
 ## Routes
 
-- `GET /` — interface web
+- `GET /` — page de présentation
+- `GET /app` — interface web de connexion et gestion des tâches
 - `GET /admin` — page d'administration (réservée aux admins via l'API)
 - `GET /static/*` — assets embarqués (`app.js`, `admin.js`, `style.css`)
 - `POST /signup` — corps: `{"email":"user@example.com","password":"secret123"}` (renvoie `token` + cookie refresh)

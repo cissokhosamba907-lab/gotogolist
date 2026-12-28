@@ -19,7 +19,8 @@ func New(db *pgxpool.Pool, jwtSecret string) *Server {
 
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /{$}", s.index)
+	mux.HandleFunc("GET /{$}", s.homePage)
+	mux.HandleFunc("GET /app", s.index)
 	mux.HandleFunc("GET /admin", s.adminPage)
 	mux.Handle("GET /static/", http.StripPrefix("/static/", staticHandler()))
 	mux.HandleFunc("POST /signup", s.signup)
